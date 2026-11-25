@@ -65,8 +65,8 @@ body{
 }
 
 .user-icon svg{
-    height: 45px;
-    width: 45px;
+    height: 55px;
+    width: 55px;
     padding-right: 10px;
 }
 
@@ -84,6 +84,9 @@ body{
 }
 
 #btnSair{
+    display: flex;
+    align-items: center;
+    gap:2px;
     padding: 8px 5px;
     border: none;
     border-radius: 6px;
@@ -196,16 +199,19 @@ body{
 
 .lista-pedidos{
     margin-top: 10px;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    min-height: 500px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
 }
 
 .card-pedido{
-    padding: 10px;
-    width: 400px;
-    height: 150px;
+    padding: 15px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 170px;
     background-color: var(--branco);
     border-radius: 6px;
     border: 1px solid var(--borda);
@@ -213,4 +219,17 @@ body{
 .card-pedido-header{
     display: flex;
     justify-content: space-between;
+}
+
+.card-pedido scan{
+    font-weight: bold;
+}
+
+.descricao-pedido{
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+
+    overflow: hidden;
 }

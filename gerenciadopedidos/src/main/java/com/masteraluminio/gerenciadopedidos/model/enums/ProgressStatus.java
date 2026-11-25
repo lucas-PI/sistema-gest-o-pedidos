@@ -7,7 +7,16 @@ public enum ProgressStatus {
     CANCELED(4);
 
     private int identity;
-    ProgressStatus(int identity){
+    ProgressStatus(Integer identity){
         this.identity = identity;
+    }
+
+    public static ProgressStatus getStatus(Integer number){
+        for(ProgressStatus status : ProgressStatus.values()){
+            if(status.identity == number){
+                return status;
+            }
+        }
+        throw new RuntimeException("status não encontrado");
     }
 }

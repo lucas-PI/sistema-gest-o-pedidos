@@ -14,6 +14,14 @@ public class OrderItemPK {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    public OrderItemPK() {
+    }
+
+    public OrderItemPK(Order order, Product product) {
+        this.order = order;
+        this.product = product;
+    }
+
     public Order getOrder() {
         return order;
     }

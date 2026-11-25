@@ -1,7 +1,11 @@
 package com.masteraluminio.gerenciadopedidos.services;
 
+import com.masteraluminio.gerenciadopedidos.dtos.request.OrderItemPostRequest;
 import com.masteraluminio.gerenciadopedidos.dtos.response.OrderDTO;
+import com.masteraluminio.gerenciadopedidos.dtos.response.ProgressStatusResponse;
 import com.masteraluminio.gerenciadopedidos.model.Order;
+import com.masteraluminio.gerenciadopedidos.model.OrderItem;
+import com.masteraluminio.gerenciadopedidos.model.Product;
 import com.masteraluminio.gerenciadopedidos.model.enums.ProgressStatus;
 import com.masteraluminio.gerenciadopedidos.model.enums.StatusPriority;
 import com.masteraluminio.gerenciadopedidos.repositories.OrderRepository;
@@ -24,10 +28,12 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
+    private final OrderItemService orderItemService;
 
-    public OrderService(OrderRepository orderRepository, UserRepository userRepository) {
+    public OrderService(OrderRepository orderRepository, UserRepository userRepository, OrderItemService orderItemService) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
+        this.orderItemService = orderItemService;
     }
     @Transactional(readOnly = true)
     public Page<OrderDTO> findAll(int page, int size ){
@@ -53,9 +59,11 @@ public class OrderService {
         entity.setProgressStatus(ProgressStatus.valueOf(request.getProgressStatus()));
         entity.setQuantity(request.getQuantity());
         entity.setUser(userRepository.findById(request.getIdUser()).get());
-        entity = orderRepository.save(entity);
+        Order orderWithId = orderRepository.save(entity);
 
-        return new OrderDTO(entity);
+        request.getOrderItemPostRequestSet().forEach(oi -> orderItemService.addOrderItem(oi,orderWithId));
+
+        return new OrderDTO(orderRepository.findById(orderWithId.getId()).get());
     }
 
     @Transactional
@@ -66,6 +74,10 @@ public class OrderService {
         Optional.ofNullable(request.getProgressStatus()).ifPresent(e -> entity.setProgressStatus(ProgressStatus.valueOf(e)));
         Optional.ofNullable(request.getStatusPriority()).ifPresent(sp -> entity.setStatusPriority(sp));
         Optional.ofNullable(request.getQuantity()).ifPresent(quant -> entity.setQuantity(quant));
+        if(!request.getOrderItemPostRequestSet().isEmpty()){
+            request.getOrderItemPostRequestSet().forEach(item -> orderItemService.updateOrderItem(item,entity));
+        }
+
         entity.setUpdatedAt(OffsetDateTime.now());
 
 
@@ -75,5 +87,10 @@ public class OrderService {
     @Transactional
     public void deleteById(Long id){
         orderRepository.delete(orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id)));
+    }
+
+    public ProgressStatusResponse findCountByStatus(Integer numberStatus){
+        ProgressStatus status = ProgressStatus.getStatus(numberStatus);
+        return new ProgressStatusResponse(orderRepository.findCountByStatus(status));
     }
 }

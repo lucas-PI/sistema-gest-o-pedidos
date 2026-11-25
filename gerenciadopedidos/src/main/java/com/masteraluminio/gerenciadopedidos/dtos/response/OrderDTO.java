@@ -1,10 +1,15 @@
 package com.masteraluminio.gerenciadopedidos.dtos.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.masteraluminio.gerenciadopedidos.dtos.request.OrderItemPostRequest;
 import com.masteraluminio.gerenciadopedidos.model.Order;
+import com.masteraluminio.gerenciadopedidos.model.OrderItem;
 import com.masteraluminio.gerenciadopedidos.model.enums.StatusPriority;
 
 import java.time.OffsetDateTime;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 public class OrderDTO {
 
@@ -17,12 +22,15 @@ public class OrderDTO {
     private String observation;
     private String progressStatus;
     private Long idUser;
+    private String nameUser;
+    @JsonProperty("items")
+    private Set<OrderItemPostRequest> orderItemPostRequestSet = new HashSet<>();
 
     public OrderDTO() {
     }
 
     public OrderDTO(Long id, String description, Integer quantity,
-                    String statusPriority, String observation, String progressStatus,Long idUser) {
+                    String statusPriority, String observation, String progressStatus, Long idUser, Set<OrderItemPostRequest> orderItemPostRequest) {
         this.id = id;
         this.description = description;
         this.quantity = quantity;
@@ -30,6 +38,7 @@ public class OrderDTO {
         this.observation = observation;
         this.progressStatus = progressStatus;
         this.idUser = idUser;
+        this.orderItemPostRequestSet = orderItemPostRequest;
     }
 
     public OrderDTO(Order order) {
@@ -42,6 +51,10 @@ public class OrderDTO {
         this.observation = order.getObservation();
         this.progressStatus = order.getProgressStatus().toString();
         idUser = order.getUser().getId();
+        this.nameUser = order.getUser().getName();
+        for (OrderItem oi : order.getItems()){
+            orderItemPostRequestSet.add(new OrderItemPostRequest(oi.getOrder().getId(), oi.getProduct().getId(),oi.getProduct().getName(),oi.getQuantity()));
+        }
     }
 
     public Long getId() {
@@ -78,5 +91,13 @@ public class OrderDTO {
 
     public Long getIdUser() {
         return idUser;
+    }
+
+    public String getNameUser() {
+        return nameUser;
+    }
+
+    public Set<OrderItemPostRequest> getOrderItemPostRequestSet() {
+        return orderItemPostRequestSet;
     }
 }

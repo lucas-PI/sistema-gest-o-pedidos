@@ -1,6 +1,7 @@
 package com.masteraluminio.gerenciadopedidos.controllers;
 
 import com.masteraluminio.gerenciadopedidos.dtos.response.OrderDTO;
+import com.masteraluminio.gerenciadopedidos.dtos.response.ProgressStatusResponse;
 import com.masteraluminio.gerenciadopedidos.services.OrderService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,11 @@ public class OrderController {
 
         Page<OrderDTO> dtoPage = orderService.findAllByProgressStatusNoFinish(page,size);
         return ResponseEntity.ok().body(dtoPage);
+    }
+
+    @GetMapping("/countStatus")
+    public ResponseEntity<ProgressStatusResponse> findAndCountByStatus(@RequestParam int numberProgressStatus){
+        return ResponseEntity.ok(orderService.findCountByStatus(numberProgressStatus));
     }
 
     @PostMapping

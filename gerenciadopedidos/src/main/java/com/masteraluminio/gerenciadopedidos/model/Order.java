@@ -16,6 +16,7 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(columnDefinition = "TEXT")
     private String description;
     private Integer quantity;
     @Column(columnDefinition = "TIMESTAMP WITH TIME ZONE")
